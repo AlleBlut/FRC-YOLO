@@ -28,6 +28,7 @@ def run(
     has_canonical_ids = "canonical_id" in data
     tids = data["canonical_id"] if has_canonical_ids else data["tracker_id"]
     id_label = "robot" if has_canonical_ids else "tracker"
+    is_shooting_s = data["is_shooting"]
 
     by_frame = defaultdict(list)
     for i in range(len(frames)):
@@ -67,12 +68,13 @@ def run(
             x1, y1, x2, y2 = boxes[i].astype(int)
             tid = int(tids[i])
             conf = float(confs[i])
+            is_shooting = is_shooting_s[i]
             color = id_color(tid)
 
             cv2.rectangle(frame, (x1, y1), (x2, y2), color, THICKNESS)
             cv2.putText(
                 frame,
-                f"{conf:.2f} | {id_label} id:{tid}",
+                f"{conf:.2f} | {id_label} id:{tid} | {is_shooting}",
                 (x1, y1 - 8),
                 FONT,
                 FONT_SCALE,

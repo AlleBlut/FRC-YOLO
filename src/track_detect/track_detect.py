@@ -68,6 +68,7 @@ def run(video_path=VIDEO_PATH, output_path="outputs/detections/data.npz"):
                 clean=True,
                 alliance=None,
                 emb=None,
+                is_shooting = False,
             )
 
         print(frame_count)

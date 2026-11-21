@@ -82,10 +82,6 @@ def embed(npz_path, video_path=VIDEO_PATH):
             if x2 <= x1 or y2 <= y1:  # if detections are faulty
                 continue
             crop = frame[y1:y2, x1:x2]  # crop only the detection
-            if current_cap_frame % 100 == 0:
-                cv2.imwrite(
-                    f"outputs/test_embed_crops/crop{current_cap_frame}.jpg", crop
-                )
 
             embs[i] = vit.extract(crop).astype(np.float32)  # assign emb value
 

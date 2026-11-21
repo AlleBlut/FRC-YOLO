@@ -8,6 +8,8 @@ def main():
     run_track_detect(output_path=npz_path)
     embed(npz_path=npz_path)
     stitch(npz_path=npz_path)
+    
+
     run()
 
 

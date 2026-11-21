@@ -17,11 +17,12 @@ class Recorder:
                 "clean",
                 "alliance",
                 "emb",
+                "is_shooting"
             ]
         }
         self.fps = fps
 
-    def add(self, frame_idx, box, conf, tracker_id, cls, clean, alliance, emb):
+    def add(self, frame_idx, box, conf, tracker_id, cls, clean, alliance, emb,is_shooting):
         r = self.rows
         r["frame"].append(frame_idx)
         r["box"].append(box)
@@ -33,6 +34,7 @@ class Recorder:
         r["emb"].append(
             emb if emb is not None else np.full(EMB_DIM, np.nan, dtype=np.float32)
         )
+        r["is_shooting"].append(is_shooting)
 
     def save(self, path):
         r = self.rows
@@ -47,6 +49,7 @@ class Recorder:
             clean=np.array(r["clean"], dtype=bool),
             alliance=np.array(r["alliance"], dtype=np.float32),
             emb=np.array(r["emb"], dtype=np.float16).reshape(-1, EMB_DIM),
+            is_shooting=np.array(r["is_shooting"], dtype=np.bool),
             fps=np.float32(self.fps)
         )
 

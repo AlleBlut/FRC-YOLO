@@ -20,7 +20,7 @@ def id_color(tracker_id):
 
 
 def run(npz_path="outputs/detections/data.npz", video_path=VIDEO_PATH):
-    """llll
+    """
 
     Args:
         npz_path (str, optional): _description_. Defaults to "outputs/detections/data.npz".
