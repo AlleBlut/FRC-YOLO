@@ -12,7 +12,7 @@ MIN_IOU_TRACKER = 0.2
 IMG_SIZE = 1024
 DEVICE = 0
 LETTERBOX_COLOR = (144, 144, 144)
-VIDEO_PATH = "/Users/itouch/Documents/FRC-YOLO-1/unannotated_vids/Einstein Final Tiebreaker - FIRST Championship - FIRST Robotics Competition_j8wz5vw5XfE.mp4"
+VIDEO_PATH = "C:/Users/alibu/Desktop/FRC-YOLO/unannotated_vids/Einstein Final Tiebreaker - FIRST Championship - FIRST Robotics Competition_j8wz5vw5XfE.mp4"
 FIELD_SIZE = (1657, 800)  # width height 1cm->1pixel
 HOMOGRAPHY_CSV_PATH = "src/homography/initiation/homography.csv"
 BBOX_THRESH_CALC_FRAME = 2
@@ -28,7 +28,7 @@ FONT = cv2.FONT_HERSHEY_SIMPLEX
 FONT_SCALE = 0.8
 THICKNESS = 1
 START_FRAME_COUNT = 300
-END_FRAME_COUNT = 1000
+END_FRAME_COUNT = 10000
 
 # blob detect parameters
 MIN_PEAK_DISTANCE = 8
@@ -41,12 +41,13 @@ MAX_CONTOUR_AREA = 2000
 MIN_CIRCULARITY = 0.25
 
 MIN_SPEED = 7.0
-MAX_SPEED = 20.0
-SHOOTING_MARGIN = 20.0
+MAX_SPEED = 15.0
 
-MIN_SHOOTING_FUEL = 4
-MIN_TRAJECTORY_COS = 0.8
+SHOOTING_MARGIN = (10.0, 20.0)  # x,y
+MIN_SHOOTING_FUEL = 5
+MIN_TRAJECTORY_COS = 0.9
 SHOOTING_WINDOW = 6
+CORE_FRACTION = 0.8
 
 
 # tracker settings

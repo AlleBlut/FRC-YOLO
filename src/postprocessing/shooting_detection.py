@@ -1,18 +1,31 @@
 from collections import defaultdict
 import numpy as np
 
+
 from src.config import (
     MIN_SHOOTING_FUEL,
     MIN_TRAJECTORY_COS,
     SHOOTING_MARGIN,
     SHOOTING_WINDOW,
+    CORE_FRACTION,
 )
 
 
 def is_point_near_box(px, py, box_xyxy, margin=SHOOTING_MARGIN):
     """Return True if point (px, py) lies inside or within `margin` pixels of `box_xyxy`."""
     x1, y1, x2, y2 = box_xyxy
-    return (x1 - margin <= px <= x2 + margin) and (y1 - margin <= py <= y2 + margin)
+    margin_x, margin_y = SHOOTING_MARGIN
+    return (x1 - margin_x <= px <= x2 + margin_x) and (
+        y1 - margin_y <= py <= y2 + margin_y
+    )
+
+
+def is_point_in_core(px, py, box_xyxy, core_frac=CORE_FRACTION):
+    x1, y1, x2, y2 = box_xyxy
+    cx, cy = (x1 + x2) / 2.0, (y1 + y2) / 2.0
+    half_w = (x2 - x1) * core_frac / 2.0
+    half_h = (y2 - y1) * core_frac / 2.0
+    return abs(px - cx) <= half_w and abs(py - cy) <= half_h
 
 
 def _group_indices_by_frame(frames):
@@ -30,6 +43,10 @@ def _find_shooting_robot_row(gx, gy, vx, vy, robot_rows, robot_boxes, margin):
     for r_idx in robot_rows:
         box = robot_boxes[r_idx]
         if not is_point_near_box(gx, gy, box, margin=margin):
+            continue
+        if is_point_in_core(
+            gx, gy, box, CORE_FRACTION
+        ):  # NEW: dismiss held/occluded balls
             continue
 
         cx = (box[0] + box[2]) / 2.0

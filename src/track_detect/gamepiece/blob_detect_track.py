@@ -205,7 +205,7 @@ class MultiBlobTracker:
 
         self.tracks = [t for t in self.tracks if t.time_since_update <= self.max_age]
         valid_tracks = [t for t in self.tracks if t.hits >= self.min_hits]
-        return [t for t in valid_tracks if MIN_SPEED <= t.velocity[2] <= MAX_SPEED]
+        return valid_tracks
         # check for parameters and return the tracks as a list
 
 
