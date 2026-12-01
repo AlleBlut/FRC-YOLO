@@ -27,8 +27,6 @@ MAX_AGE = 8
 MIN_HITS = 2
 TRAIL_LENGTH = 15
 
-_COLOR_CACHE = {}
-
 
 def _id_color(track_id):
     if track_id not in _COLOR_CACHE:
@@ -93,26 +91,32 @@ class BlobTrack:
         self.kf.statePost = np.array([[x], [y], [0.0], [0.0]], dtype=np.float32)
 
     def predict(self):
-        pred = self.kf.predict() #uses measurement matrix to make a predict about position. Asssumes velocities stay same. Also increases 
-        self.time_since_update += 1 # increase missed* time
+        pred = (
+            self.kf.predict()
+        )  # uses measurement matrix to make a predict about position. Asssumes velocities stay same. Also increases
+        self.time_since_update += 1  # increase missed* time
         return float(pred[0, 0]), float(pred[1, 0])
 
     def update(self, x, y, area):
-        measurement = np.array([[np.float32(x)], [np.float32(y)]]) 
-        est = self.kf.correct(measurement) 
+        measurement = np.array([[np.float32(x)], [np.float32(y)]])
+        est = self.kf.correct(measurement)
 
         self.area = area
-        self.hits += 1 
+        self.hits += 1
         self.time_since_update = 0
-        self.history.append((int(est[0, 0]), int(est[1, 0]))) 
+        self.history.append((int(est[0, 0]), int(est[1, 0])))
 
     @property
     def position(self):
-        return float(self.kf.statePost[0, 0]), float(self.kf.statePost[1, 0]) # returns the current state post 
+        return float(self.kf.statePost[0, 0]), float(
+            self.kf.statePost[1, 0]
+        )  # returns the current state post
 
 
 class MultiBlobTracker:
-    def __init__(self, max_distance=MAX_MATCH_DISTANCE, max_age=MAX_AGE, min_hits=MIN_HITS):
+    def __init__(
+        self, max_distance=MAX_MATCH_DISTANCE, max_age=MAX_AGE, min_hits=MIN_HITS
+    ):
         self.max_distance = max_distance
         self.max_age = max_age
         self.min_hits = min_hits
@@ -147,8 +151,8 @@ class MultiBlobTracker:
 def _component_contours(frame, component_mask):
     padded_mask = cv2.copyMakeBorder(
         component_mask, 1, 1, 1, 1, cv2.BORDER_CONSTANT, value=0
-    )#pads the outside black
-    distance = cv2.distanceTransform(padded_mask, cv2.DIST_L2, 5) #
+    )  # pads the outside black
+    distance = cv2.distanceTransform(padded_mask, cv2.DIST_L2, 5)  #
     peak_floor = distance.max() * PEAK_THRESHOLD_RATIO
     dilated_distance = cv2.dilate(distance, np.ones((3, 3), np.uint8))
     local_maxima = (distance >= dilated_distance - 1e-6) & (distance >= peak_floor)
@@ -158,7 +162,7 @@ def _component_contours(frame, component_mask):
     if peak_count <= 2:  # 0 is background, 1 means only a single peak
         contours, _ = cv2.findContours(
             component_mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE
-        ) 
+        )
         return contours
 
     peaks = []
@@ -262,7 +266,9 @@ def run_detection_video(video_path=VIDEO_PATH, output_path=OUTPUT_PATH):
         fps = float(cap.get(cv2.CAP_PROP_FPS))
         frame_count = int(cap.get(cv2.CAP_PROP_FRAME_COUNT))
         if not np.isfinite(fps) or fps <= 0:
-            raise ValueError(f"Could not determine a valid frame rate for: {video_path}")
+            raise ValueError(
+                f"Could not determine a valid frame rate for: {video_path}"
+            )
         if not 0 <= START_FRAME <= END_FRAME < frame_count:
             raise ValueError(
                 f"Requested frames {START_FRAME}-{END_FRAME}; video has {frame_count} frames"
@@ -274,15 +280,16 @@ def run_detection_video(video_path=VIDEO_PATH, output_path=OUTPUT_PATH):
             raise OSError(f"Could not read video frame {START_FRAME}")
 
         height, width = frame.shape[:2]
-        writer, actual_output_path = _create_video_writer(output_path, fps, width, height)
+        writer, actual_output_path = _create_video_writer(
+            output_path, fps, width, height
+        )
         tracker = MultiBlobTracker()
 
         for frame_index in range(START_FRAME, END_FRAME + 1):
-            if frame_index > START_FRAME: 
+            if frame_index > START_FRAME:
                 ok, frame = cap.read()
                 if not ok:
                     raise OSError(f"Could not read video frame {frame_index}")
-
 
             detections = yellow_candidates(frame)
             active_tracks = tracker.update(detections)

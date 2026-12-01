@@ -56,11 +56,12 @@ def embed(npz_path, video_path=VIDEO_PATH):
     cap.set(cv2.CAP_PROP_POS_FRAMES, sorted_frames[0])
     current_cap_frame = sorted_frames[0]  # init cap frame
 
+    skipped_frames = 0
     for frame_idx in sorted_frames:
         while current_cap_frame < frame_idx:
             # if frames are skipped in the .npz file for any reason, burn through the frames without detections
             cap.read()
-            print("frame_skip")
+            skipped_frames += 1
             current_cap_frame += 1
 
         # ********************************* DEBUGGING ******************************** #
@@ -86,6 +87,8 @@ def embed(npz_path, video_path=VIDEO_PATH):
             embs[i] = vit.extract(crop).astype(np.float32)  # assign emb value
 
     cap.release()
+    if skipped_frames:
+        print(f"Skipped {skipped_frames} frames with no detections")
 
     np.savez_compressed(
         npz_path,

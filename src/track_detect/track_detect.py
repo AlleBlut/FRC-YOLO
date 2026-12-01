@@ -33,7 +33,7 @@ def run(video_path=VIDEO_PATH, output_path="outputs/detections/data.npz"):
     detector = RobotDetection(MODEL_PATH, CONF_THRESH, IMG_SIZE, DETECTION_IOU)
     tracker = RobotTracker(fps=60)
     letterboxer = utils.LetterBoxer()
-    recorder = utils.Recorder(60)
+    recorder = utils.RobotRecorder(60)
 
     cap = cv2.VideoCapture(video_path)
     cap.set(cv2.CAP_PROP_POS_FRAMES, START_FRAME_COUNT)  # set starting frame

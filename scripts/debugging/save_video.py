@@ -42,20 +42,14 @@ def run(
     cap = cv2.VideoCapture(video_path)
     fps = float(data["fps"]) if "fps" in data else cap.get(cv2.CAP_PROP_FPS)
 
-    current_cap_frame = sorted_frames[0]
     cap.set(cv2.CAP_PROP_POS_FRAMES, sorted_frames[0])
 
     out = None
 
-    for frame_idx in sorted_frames:
-        while current_cap_frame < frame_idx:
-            cap.read()
-            current_cap_frame += 1
-
+    for frame_idx in range(sorted_frames[0], sorted_frames[-1] + 1):
         ok, frame = cap.read()
-        current_cap_frame += 1
         if not ok:
-            continue
+            break
 
         frame = frame[:716]
 
@@ -64,23 +58,53 @@ def run(
             os.makedirs(os.path.dirname(output_path), exist_ok=True)
             out = cv2.VideoWriter(output_path, FOURCC, fps, (w, h))
 
-        for i in by_frame[frame_idx]:
+        for i in by_frame.get(frame_idx, ()):
             x1, y1, x2, y2 = boxes[i].astype(int)
             tid = int(tids[i])
             conf = float(confs[i])
-            is_shooting = is_shooting_s[i]
-            color = id_color(tid)
+            is_shooting = bool(is_shooting_s[i])
 
-            cv2.rectangle(frame, (x1, y1), (x2, y2), color, THICKNESS)
-            cv2.putText(
-                frame,
-                f"{conf:.2f} | {id_label} id:{tid} | {is_shooting}",
-                (x1, y1 - 8),
-                FONT,
-                FONT_SCALE,
-                color,
-                THICKNESS,
-            )
+            if is_shooting:
+                color = (0, 0, 255)
+                box_thickness = max(THICKNESS + 2, 3)
+                label = f"SHOOTING | {id_label} id:{tid} ({conf:.2f})"
+            else:
+                color = id_color(tid)
+                box_thickness = THICKNESS
+                label = f"{conf:.2f} | {id_label} id:{tid}"
+
+            cv2.rectangle(frame, (x1, y1), (x2, y2), color, box_thickness)
+            if is_shooting:
+                (tw, th), baseline = cv2.getTextSize(
+                    label, FONT, FONT_SCALE, max(THICKNESS, 2)
+                )
+                label_top = max(0, y1 - th - baseline - 6)
+                cv2.rectangle(
+                    frame,
+                    (x1, label_top),
+                    (x1 + tw + 6, y1),
+                    color,
+                    -1,
+                )
+                cv2.putText(
+                    frame,
+                    label,
+                    (x1 + 3, max(th + 2, y1 - 4)),
+                    FONT,
+                    FONT_SCALE,
+                    (255, 255, 255),
+                    max(THICKNESS, 2),
+                )
+            else:
+                cv2.putText(
+                    frame,
+                    label,
+                    (x1, y1 - 8),
+                    FONT,
+                    FONT_SCALE,
+                    color,
+                    THICKNESS,
+                )
 
         cv2.putText(
             frame,
