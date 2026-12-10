@@ -19,4 +19,10 @@ venv/
 outputs/
 .DS_Store
 **/.DS_Store
+<<<<<<< Updated upstream
 
+=======
+.env
+data/
+parseq/
+>>>>>>> Stashed changes
