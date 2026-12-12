@@ -28,6 +28,7 @@ def run(
     has_canonical_ids = "canonical_id" in data
     tids = data["canonical_id"] if has_canonical_ids else data["tracker_id"]
     id_label = "robot" if has_canonical_ids else "tracker"
+    teams = data["team"] if "team" in data else None
 
     by_frame = defaultdict(list)
     for i in range(len(frames)):
@@ -68,11 +69,14 @@ def run(
             tid = int(tids[i])
             conf = float(confs[i])
             color = id_color(tid)
-
+            if teams is not None and teams[i] >= 0:
+                label = f"{conf:.2f} | team {int(teams[i])}"
+            else:
+                label = f"{conf:.2f} | {id_label} id:{tid}"
             cv2.rectangle(frame, (x1, y1), (x2, y2), color, THICKNESS)
             cv2.putText(
                 frame,
-                f"{conf:.2f} | {id_label} id:{tid}",
+                label,
                 (x1, y1 - 8),
                 FONT,
                 FONT_SCALE,

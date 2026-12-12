@@ -12,11 +12,7 @@ MIN_IOU_TRACKER = 0.2
 IMG_SIZE = 1024
 DEVICE = 0
 LETTERBOX_COLOR = (144, 144, 144)
-<<<<<<< Updated upstream
-VIDEO_PATH = "C:/Users/alibu/Desktop/FRC-YOLO/unannotated_vids/Qualification 2 - Canadian Pacific Regional_EUEcMex0o74.mp4"
-=======
 VIDEO_PATH = "D:/VisionFRC/raw_videos/Einstein Final Tiebreaker - FIRST Championship - FIRST Robotics Competition_j8wz5vw5XfE.mp4"
->>>>>>> Stashed changes
 FIELD_SIZE = (1657, 800)  # width height 1cm->1pixel
 HOMOGRAPHY_CSV_PATH = "src/homography/initiation/homography.csv"
 BBOX_THRESH_CALC_FRAME = 2
@@ -31,9 +27,6 @@ FONT = cv2.FONT_HERSHEY_SIMPLEX
 FONT_SCALE = 0.5
 THICKNESS = 1
 START_FRAME_COUNT = 300
-<<<<<<< Updated upstream
-END_FRAME_COUNT = 1200
-=======
 END_FRAME_COUNT = 2000
 
 # blob detect parameters
@@ -64,4 +57,3 @@ TRAIL_LENGTH = 15
 
 MAX_WIDTH = 250
 MAX_HEIGHT = 250
->>>>>>> Stashed changes
