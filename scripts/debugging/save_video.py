@@ -67,6 +67,8 @@ def run(
                 label = f"{conf:.2f} | team {int(teams[i])}"
             else:
                 label = f"{conf:.2f} | {id_label} id:{tid}"
+            if conf == 0:
+                color = (0, 0, 255)
             cv2.rectangle(frame, (x1, y1), (x2, y2), color, THICKNESS)
             cv2.putText(
                 frame,
