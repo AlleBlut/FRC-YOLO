@@ -12,6 +12,7 @@ MIN_IOU_TRACKER = 0.2
 IMG_SIZE = 1024
 DEVICE = 0
 LETTERBOX_COLOR = (144, 144, 144)
+MATCH_KEY = "2026cmptx_f1m1"
 VIDEO_PATH = "D:/VisionFRC/raw_videos/Einstein Final Tiebreaker - FIRST Championship - FIRST Robotics Competition_j8wz5vw5XfE.mp4"
 FIELD_SIZE = (1657, 800)  # width height 1cm->1pixel
 HOMOGRAPHY_CSV_PATH = "src/homography/initiation/homography.csv"
@@ -28,7 +29,7 @@ FONT = cv2.FONT_HERSHEY_SIMPLEX
 FONT_SCALE = 0.8
 THICKNESS = 1
 START_FRAME_COUNT = 300
-END_FRAME_COUNT = 2000
+END_FRAME_COUNT = 1000
 
 # blob detect parameters
 MIN_PEAK_DISTANCE = 8
