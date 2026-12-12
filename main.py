@@ -3,19 +3,20 @@ from src.track_detect.robotposition.global_id_resolution.resolve import embed, s
 from src.track_detect.gamepiece import run_detection_npz
 from src.postprocessing.shooting_detection import detect_shooting
 from scripts.debugging.save_video import run
+from src.OCR.identify_teams import identify_teams
 
 
 def main():
-    robot_npz_path = "outputs/detections/robot_data.npz"
-    gp_npz_path = "outputs/detections/gamepiece_data.npz"
-    run_detection_npz(output_path=gp_npz_path)
-
-    run_track_detect(output_path=robot_npz_path)
-    embed(npz_path=robot_npz_path)
-    stitch(npz_path=robot_npz_path)
-    detect_shooting(robot_npz_path=robot_npz_path, gp_npz_path=gp_npz_path)
-
-    run(npz_path=robot_npz_path)
+    npz_path = "outputs/detections/data.npz"
+    run_track_detect(output_path=npz_path)
+    embed(npz_path=npz_path)
+    stitch(npz_path=npz_path)
+    identify_teams(
+        npz_path,
+        blue_teams=["868", "2046", "2910"],
+        red_teams=["4065", "4414", "1323"],
+    )
+    run()
 
 
 if __name__ == "__main__":

@@ -8,5 +8,8 @@ trackers
 pandas
 torch
 easyocr
+transformers
+qwen_vl_utils
 #extra
+imagehash
 moviepy
