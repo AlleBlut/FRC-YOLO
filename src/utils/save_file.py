@@ -4,7 +4,7 @@ EMB_DIM = 384
 from pathlib import Path
 
 
-class Recorder:
+class RobotRecorder:
     def __init__(self, fps):
         self.rows = {
             k: []
@@ -17,11 +17,14 @@ class Recorder:
                 "clean",
                 "alliance",
                 "emb",
+                "is_shooting",
             ]
         }
         self.fps = fps
 
-    def add(self, frame_idx, box, conf, tracker_id, cls, clean, alliance, emb):
+    def add(
+        self, frame_idx, box, conf, tracker_id, cls, clean, alliance, emb, is_shooting
+    ):
         r = self.rows
         r["frame"].append(frame_idx)
         r["box"].append(box)
@@ -33,10 +36,11 @@ class Recorder:
         r["emb"].append(
             emb if emb is not None else np.full(EMB_DIM, np.nan, dtype=np.float32)
         )
+        r["is_shooting"].append(is_shooting)
 
     def save(self, path):
         r = self.rows
-        Path("outputs/detections").mkdir(parents=True, exist_ok=True)
+        Path(path).parent.mkdir(parents=True, exist_ok=True)
         np.savez_compressed(
             path,
             frame=np.array(r["frame"], dtype=np.int32),
@@ -47,7 +51,44 @@ class Recorder:
             clean=np.array(r["clean"], dtype=bool),
             alliance=np.array(r["alliance"], dtype=np.float32),
             emb=np.array(r["emb"], dtype=np.float16).reshape(-1, EMB_DIM),
-            fps=np.float32(self.fps)
+            is_shooting=np.array(r["is_shooting"], dtype=bool),
+            fps=np.float32(self.fps),
+        )
+
+
+class GamepieceRecorder:
+    def __init__(self, fps):
+        self.rows = {
+            k: []
+            for k in [
+                "frame",
+                "gp_track_id",
+                "pos",
+                "velocity",
+                "speed",
+            ]
+        }
+        self.fps = fps
+
+    def add(self, frame_idx, gp_track_id, pos, velocity, speed):
+        r = self.rows
+        r["frame"].append(frame_idx)
+        r["gp_track_id"].append(gp_track_id)
+        r["pos"].append(pos)
+        r["velocity"].append(velocity)
+        r["speed"].append(speed)
+
+    def save(self, path):
+        r = self.rows
+        Path(path).parent.mkdir(parents=True, exist_ok=True)
+        np.savez_compressed(
+            path,
+            frame=np.array(r["frame"], dtype=np.int32),
+            gp_track_id=np.array(r["gp_track_id"], dtype=np.int32),
+            pos=np.array(r["pos"], dtype=np.float32).reshape(-1, 2),
+            velocity=np.array(r["velocity"], dtype=np.float32).reshape(-1, 2),
+            speed=np.array(r["speed"], dtype=np.float32),
+            fps=np.float32(self.fps),
         )
 
 
@@ -64,8 +105,10 @@ def save_video_from_npz(
 ):
     """Renders and saves an annotated video using detection/tracking data from an .npz file."""
     from scripts.debugging.save_video import save_video
+
     if video_path is None:
         from src.config import VIDEO_PATH
+
         video_path = VIDEO_PATH
 
     return save_video(
@@ -79,4 +122,3 @@ def save_video_from_npz(
         show_frame_num=show_frame_num,
         override_fps=override_fps,
     )
-

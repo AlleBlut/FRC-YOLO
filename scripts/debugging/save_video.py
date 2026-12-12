@@ -42,20 +42,14 @@ def run(
     cap = cv2.VideoCapture(video_path)
     fps = float(data["fps"]) if "fps" in data else cap.get(cv2.CAP_PROP_FPS)
 
-    current_cap_frame = sorted_frames[0]
     cap.set(cv2.CAP_PROP_POS_FRAMES, sorted_frames[0])
 
     out = None
 
-    for frame_idx in sorted_frames:
-        while current_cap_frame < frame_idx:
-            cap.read()
-            current_cap_frame += 1
-
+    for frame_idx in range(sorted_frames[0], sorted_frames[-1] + 1):
         ok, frame = cap.read()
-        current_cap_frame += 1
         if not ok:
-            continue
+            break
 
         frame = frame[:716]
 
@@ -64,7 +58,7 @@ def run(
             os.makedirs(os.path.dirname(output_path), exist_ok=True)
             out = cv2.VideoWriter(output_path, FOURCC, fps, (w, h))
 
-        for i in by_frame[frame_idx]:
+        for i in by_frame.get(frame_idx, ()):
             x1, y1, x2, y2 = boxes[i].astype(int)
             tid = int(tids[i])
             conf = float(confs[i])

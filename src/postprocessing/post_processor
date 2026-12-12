@@ -1,0 +1,90 @@
+import numpy as np
+from scipy.spatial import distance
+class MasterProcessor:
+    def __init__(self, velocity_thresh,realtime,fps, init_frame_count):
+        self.velocity_thresh = velocity_thresh
+        self.raw_detections = {}
+        self.processed_detections ={}
+        self.realtime = realtime
+        self.fps = fps
+        self.velocity_history = {}
+        self.init_frame_count = init_frame_count
+    def update_raw_detections(self, detections,frame_count):
+        self.raw_detections[frame_count] = detections
+
+    def update_processed_detections(self,detections,frame_count):
+        print("updating processed detections")
+        self.processed_detections[frame_count]= detections
+
+
+    def velocity_map(self,velocity_matrix,frame_count):
+
+        self.velocity_history[frame_count] = velocity_matrix
+        print(f"velocity hist {self.velocity_history}")
+
+    def velocity_calc(self, detections, frame_count,homography_matrix = None):
+         #skip homography matrix for now
+        velocity_matrix = {}
+
+        if len(self.processed_detections) == 0:
+            print("returning none")
+            return None
+        print(f"detections {detections}")
+        for idx in detections.tracker_id:
+            print(f"tracker ids: {detections.tracker_id}")
+            for i in range(frame_count- self.init_frame_count):
+                print(f"frame count {frame_count}")
+                print(frame_count-(i+1))
+                past_detection = self.processed_detections.get(frame_count-(i+1))
+                if past_detection == None:
+                    continue
+                masked_detection = past_detection[past_detection.tracker_id == idx]
+                print(f"masked detection {masked_detection}")
+                if len(masked_detection)>0:
+
+                    print("found masked detection")
+                    print(f"current detection {detections.xyxy[detections.tracker_id==idx][0]}")
+                    x1,y1,x2,y2 = masked_detection.xyxy[0]
+                    mxc = (x2+x1) / 2
+                    myc = (y2+y1) / 2
+                    x1,y1,x2,y2 = detections.xyxy[detections.tracker_id==idx][0]
+                    cxc = (x2+x1) / 2
+                    cyc = (y2+y1) / 2
+                    print(f"{(mxc,myc)} ,,, {(cxc, cyc)}")
+                    print(f"distance {distance.euclidean((mxc,myc), (cxc, cyc))}")
+
+                    dist = distance.euclidean((mxc,myc), (cxc, cyc))
+                    time = (i+1)/ self.fps
+                    velocity = dist /time
+                    velocity_matrix[idx] = velocity
+
+        return velocity_matrix
+
+    def velocity_filter(self, velocity_matrix, detections):
+        keep_indices = []
+        for i,tid in enumerate(detections.tracker_id):
+            if velocity_matrix[tid]< self.velocity_thresh:
+                keep_indices.append(i)
+            else:
+                print("veloicty filter - fail")
+        print("velocity filter worked")
+        return detections[i]
+
+    def map_ids(input_detections,pos, target_canon_id):
+        keep_indices =[i for i in range(len(input_detections)) if input_detections.xyxy[i] == pos]
+        input_detections.tracker_id[keep_indices] = target_canon_id
+
+    def process_frame(self, frame, frame_count, detections, avg_bbox = None):
+        if avg_bbox ==None:
+            print("no avg bbox")
+        self.update_raw_detections(detections=detections,frame_count=frame_count)
+        velocity_matrix = self.velocity_calc(detections=detections, frame_count=frame_count)
+
+        print(velocity_matrix)
+        if velocity_matrix != None:
+            if len(velocity_matrix)>0:
+                self.velocity_map(velocity_matrix=velocity_matrix, frame_count=frame_count)
+                detections = self.velocity_filter(velocity_matrix, detections)
+
+        self.update_processed_detections(detections=detections,frame_count=frame_count)
+        return detections, velocity_matrix

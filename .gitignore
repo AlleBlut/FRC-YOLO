@@ -7,6 +7,7 @@ weights/
 cvat_xml_annotations/
 unannotated_vids/
 scripts/training/
+test_input/
 .vscode/
 *.zip
 *.exe

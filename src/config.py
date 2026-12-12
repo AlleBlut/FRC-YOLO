@@ -1,7 +1,7 @@
 import cv2
 
 MODEL_PATH = "runs/detect/frc_scouting/custom_annotated_augmented_v1/weights/best.pt"
-CONF_THRESH = 0.4
+CONF_THRESH = 0.3
 TRACK_THRESH = 0.1
 LOST_TRACK_BUFFER = 10
 MIN_CONSECUTIVE_FRAME = 2
@@ -21,10 +21,11 @@ FOURCC = cv2.VideoWriter_fourcc(*"mp4v")
 
 
 STARTING_FRAME_HOMOGRAPHY_MAP = 500
+DEFAULT_FPS = 60
 # test parameters
 COLOR = (0, 255, 0)
 FONT = cv2.FONT_HERSHEY_SIMPLEX
-FONT_SCALE = 0.5
+FONT_SCALE = 0.8
 THICKNESS = 1
 START_FRAME_COUNT = 300
 END_FRAME_COUNT = 2000
