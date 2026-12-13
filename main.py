@@ -13,7 +13,7 @@ from src.postprocessing.interpolate_robots import interpolate_robots
 
 def main():
     npz_path = "outputs/detections/data.npz"
-    """run_track_detect(output_path=npz_path)
+    run_track_detect(output_path=npz_path)
     embed(npz_path=npz_path)
     stitch(npz_path=npz_path)
     if match_key and os.getenv("TBA_API_KEY"):
@@ -26,7 +26,7 @@ def main():
         npz_path,
         red_teams=red_teams,
         blue_teams=blue_teams,
-    )"""
+    )
     interpolate_robots(npz_path)
     run()
 

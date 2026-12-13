@@ -1,0 +1,7 @@
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@700&display=swap');
+@import "tailwindcss";
+
+body {
+  background-color: #09090b;
+  color: #f4f4f0;
+}
